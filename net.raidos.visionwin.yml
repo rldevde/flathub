@@ -52,6 +52,6 @@ modules:
         /app/share/icons/hicolor/scalable/apps/net.raidos.visionwin.svg
     sources:
       - type: archive
-        url: https://github.com/rldevde/winvision/releases/download/v0.5.28/visionwin-source-0.5.28.tar.gz
-        sha256: ac00471d6574d5ecc022b6b82375c6b00e850c32a00f19dbe60bd050b0e490cd
+        url: https://github.com/rldevde/winvision/releases/download/v0.5.30/visionwin-source-0.5.30.tar.gz
+        sha256: e0d54db087506ae571d18a178718d8328d86425f4e63c3c3478b1e69e3f70136
       - nuget-sources.json
