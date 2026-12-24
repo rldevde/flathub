@@ -1,14 +1,15 @@
 # Flathub manifest for VisionWin.
 # Canonical home: the flathub/net.raidos.visionwin repo; this copy is the upstream source.
 # After each release: update the archive url + sha256 to the new visionwin-source-<ver>.tar.gz
-# release asset and add the version to metainfo <releases>.
+# release asset, regenerate cargo-sources.json from RustVersion/Cargo.lock when dependencies
+# changed, and add the version to metainfo <releases>.
 app-id: net.raidos.visionwin
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.dotnet10
-command: VisionWin.Desktop
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: visionwin
 finish-args:
   - --share=ipc
   - --socket=x11
@@ -19,23 +20,20 @@ finish-args:
   # Required for flatpak-spawn --host: games, wine runners and installers execute on
   # the host (graphics drivers, wine, gamemode), the sandbox only contains the GUI.
   - --talk-name=org.freedesktop.Flatpak
+  # Tray icon via StatusNotifierItem where the desktop provides a tray host.
+  - --talk-name=org.kde.StatusNotifierWatcher
   - --device=dri
 build-options:
-  append-path: /usr/lib/sdk/dotnet10/bin
-  append-ld-library-path: /usr/lib/sdk/dotnet10/lib
+  append-path: /usr/lib/sdk/rust-stable/bin
   env:
-    DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
-    DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
-    DOTNET_NOLOGO: 'true'
+    CARGO_HOME: /run/build/visionwin/cargo
+    CARGO_NET_OFFLINE: 'true'
 modules:
   - name: visionwin
     buildsystem: simple
     build-commands:
-      - dotnet publish src/VisionWin.Desktop/VisionWin.Desktop.csproj -c Release -r linux-x64
-        --self-contained true --source ./nuget-sources --source /usr/lib/sdk/dotnet10/nuget/packages
-        -o publish-output
-      - mkdir -p /app/bin
-      - cp -r publish-output/* /app/bin/
+      - cargo build --manifest-path RustVersion/Cargo.toml --release --locked --offline --jobs 2
+      - install -Dm755 RustVersion/target/release/visionwin /app/bin/visionwin
       - install -Dm644 deploy/flatpak/net.raidos.visionwin.desktop
         /app/share/applications/net.raidos.visionwin.desktop
       - install -Dm644 deploy/flatpak/net.raidos.visionwin.metainfo.xml
@@ -52,6 +50,6 @@ modules:
         /app/share/icons/hicolor/scalable/apps/net.raidos.visionwin.svg
     sources:
       - type: archive
-        url: https://github.com/rldevde/winvision/releases/download/v0.5.44/visionwin-source-0.5.44.tar.gz
-        sha256: 4e89c891f094f27171096384b391e0a0f09aab2fbf3c1cec3aa21b56561a7aa4
-      - nuget-sources.json
+        url: https://github.com/rldevde/winvision/releases/download/v0.6.1/visionwin-source-0.6.1.tar.gz
+        sha256: b088786bcd9a825ad4762bd69d8f6625796c7cb8f1ce423c02f7257530ccbb1f
+      - cargo-sources.json
